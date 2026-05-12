@@ -629,8 +629,13 @@ def make_engine(vault: Vault) -> Engine:
         conn.execute("PRAGMA kdf_iter = 64000")
         return conn
 
+    # NOTE: use plain "sqlite://" not "sqlite+pysqlcipher://" — the pysqlcipher
+    # dialect registers its own on_connect hook that calls `PRAGMA key=""` with
+    # an empty URL-parsed passphrase, fighting our manually-keyed creator. With
+    # "sqlite://" + creator= the connection is already keyed before SQLAlchemy
+    # touches it.
     engine = create_engine(
-        "sqlite+pysqlcipher://",
+        "sqlite://",
         creator=_connect,
         future=True,
     )
