@@ -1,1 +1,1 @@
-from app.db.models import secret, model, ability  # noqa: F401
+from app.db.models import secret, model, ability, mcp_server  # noqa: F401
