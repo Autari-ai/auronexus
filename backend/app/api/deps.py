@@ -11,6 +11,7 @@ from app.db.base import make_engine
 from app.db.session import make_session_factory
 from app.secrets_box import SecretsBox
 from app.vault import Vault, VaultError
+from app.ws_bus import EventBus
 
 
 @dataclass
@@ -19,6 +20,7 @@ class AppState:
     engine: Optional[Engine] = None
     sessions: Optional[sessionmaker] = None
     secrets: Optional[SecretsBox] = None
+    bus: EventBus = field(default_factory=EventBus)
     lock: RLock = field(default_factory=RLock)
 
     def unlock(self, password: str, *, creating: bool) -> None:

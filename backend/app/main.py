@@ -12,6 +12,8 @@ from app.api.routers.auth import build_auth_router
 from app.api.routers.crews import build_crews_router
 from app.api.routers.mcp_probe import build_mcp_probe_router
 from app.api.routers.tasks import build_tasks_router
+from app.api.routers.runs import build_runs_router
+from app.api.routers.ws import build_ws_router
 from app.config import get_settings
 from app.db.models.a2a_endpoint import A2AEndpoint
 from app.db.models.ability import Ability
@@ -75,6 +77,8 @@ def create_app() -> FastAPI:
     app.include_router(build_tasks_router(sf))
     app.include_router(build_crews_router(sf))
     app.include_router(build_mcp_probe_router(sf))
+    app.include_router(build_ws_router(state.bus))
+    app.include_router(build_runs_router(state))
 
     static_dir = Path(__file__).parent / "static"
     if static_dir.exists():
