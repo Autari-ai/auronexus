@@ -1,12 +1,82 @@
-from fastapi import FastAPI
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, status
+from fastapi.staticfiles import StaticFiles
+
+from app.api.crud import build_crud_router
+from app.api.deps import AppState
+from app.api.routers.agents import build_agents_router
+from app.api.routers.auth import build_auth_router
+from app.api.routers.crews import build_crews_router
+from app.api.routers.tasks import build_tasks_router
+from app.config import get_settings
+from app.db.models.a2a_endpoint import A2AEndpoint
+from app.db.models.ability import Ability
+from app.db.models.mcp_server import MCPServer
+from app.db.models.model import Model
+from app.db.models.tool import Tool
+from app.schemas.a2a_endpoint import A2AEndpointIn, A2AEndpointOut
+from app.schemas.ability import AbilityIn, AbilityOut
+from app.schemas.mcp_server import MCPServerIn, MCPServerOut
+from app.schemas.model import ModelIn, ModelOut
+from app.schemas.tool import ToolIn, ToolOut
+from app.vault import Vault
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
+    state = AppState(vault=Vault(db_path=settings.db_path))
     app = FastAPI(title="Auronexus", version="0.1.0")
+    app.state.app_state = state
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    app.include_router(build_auth_router(state))
+
+    # Request-time session resolver: returns a Session, raising 423 if locked.
+    # DECISION: Using a proxy callable so each router receives a stable callable
+    # reference at build time, while actual session creation is deferred to
+    # request time. This avoids passing None (state.sessions is None until
+    # vault is unlocked) and ensures a clean 423 response when vault is locked.
+    # TRADE-OFF: Slightly indirect call path, but required for lazy vault wiring.
+    def lazy_sessions():
+        if state.sessions is None:
+            raise HTTPException(status_code=status.HTTP_423_LOCKED, detail="Vault locked")
+        return state.sessions()
+
+    # Build a session_factory-shaped callable that each router can use as a
+    # context manager. FastAPI route handlers call `with session_factory() as s:`
+    # — so session_factory must return an object usable as a context manager
+    # (a Session is, in SQLAlchemy 2.x with future=True).
+    class _SessionFactoryProxy:
+        def __call__(self):
+            return lazy_sessions()
+
+    sf = _SessionFactoryProxy()
+
+    for prefix, tag, mdl, sin, sout in (
+        ("/api/models", "models", Model, ModelIn, ModelOut),
+        ("/api/abilities", "abilities", Ability, AbilityIn, AbilityOut),
+        ("/api/mcp_servers", "mcp_servers", MCPServer, MCPServerIn, MCPServerOut),
+        ("/api/a2a_endpoints", "a2a_endpoints", A2AEndpoint, A2AEndpointIn, A2AEndpointOut),
+        ("/api/tools", "tools", Tool, ToolIn, ToolOut),
+    ):
+        app.include_router(build_crud_router(
+            prefix=prefix, tag=tag, model=mdl, schema_in=sin, schema_out=sout,
+            session_factory=sf,
+        ))
+
+    app.include_router(build_agents_router(sf))
+    app.include_router(build_tasks_router(sf))
+    app.include_router(build_crews_router(sf))
+
+    static_dir = Path(__file__).parent / "static"
+    if static_dir.exists():
+        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
 
     return app
 
