@@ -6,28 +6,28 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi==0.115.0",
     "uvicorn[standard]==0.32.0",
-    "pydantic==2.9.2",
-    "pydantic-settings==2.5.2",
+    "pydantic==2.12.5",          # bumped from 2.9.2; crewai==1.14.4 requires >=2.11.9,<2.13
+    "pydantic-settings==2.10.1", # bumped from 2.5.2; crewai==1.14.4 requires ~=2.10.1
     "sqlalchemy==2.0.36",
     "alembic==1.13.3",
-    "sqlcipher3-binary==0.5.4",
+    "sqlcipher3-wheels==0.5.7",  # cross-platform distribution with Windows wheels (replaces sqlcipher3-binary which is Linux-only)
     "argon2-cffi==23.1.0",
     "cryptography==43.0.3",
     "apscheduler==3.10.4",
     "croniter==3.0.3",
-    "crewai==0.95.0",
-    "crewai-tools==0.32.1",
+    "crewai==1.14.4",       # bumped from 0.95.0; 1.x uses chromadb>=1.0 which has Windows wheels (0.x pulled chroma-hnswlib with no cp312-win_amd64 wheel)
+    "crewai-tools==1.14.4", # must match crewai major version; 1.x drops chroma-hnswlib build requirement
     "websockets==13.1",
     "python-multipart==0.0.12",
     "litellm==1.52.0",
-    "beautifulsoup4==4.12.3",
+    "beautifulsoup4==4.13.5", # bumped from 4.12.3; crewai-tools==1.14.4 requires >=4.13.4
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==8.3.3",
     "pytest-asyncio==0.24.0",
-    "httpx==0.27.2",
+    "httpx==0.28.1",  # bumped from 0.27.2; crewai==1.14.4 requires >=0.28.1,<0.29
     "ruff==0.7.1",
 ]
 
