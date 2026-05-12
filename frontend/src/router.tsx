@@ -6,6 +6,9 @@ import Abilities from "./pages/Abilities";
 import MCPServers from "./pages/MCPServers";
 import A2AEndpoints from "./pages/A2AEndpoints";
 import Tools from "./pages/Tools";
+import Agents from "./pages/Agents";
+import Tasks from "./pages/Tasks";
+import Crews from "./pages/Crews";
 import Placeholder from "./pages/Placeholder";
 import RequireSession from "./components/RequireSession";
 
@@ -24,9 +27,9 @@ export const router = createBrowserRouter([
           { path: "mcps", element: <MCPServers /> },
           { path: "a2a", element: <A2AEndpoints /> },
           { path: "tools", element: <Tools /> },
-          { path: "agents", element: <Placeholder name="Agents" /> },
-          { path: "tasks", element: <Placeholder name="Tasks" /> },
-          { path: "crews", element: <Placeholder name="Crews" /> },
+          { path: "agents", element: <Agents /> },
+          { path: "tasks", element: <Tasks /> },
+          { path: "crews", element: <Crews /> },
           { path: "chat", element: <Placeholder name="Chat" /> },
           { path: "monitor", element: <Placeholder name="Monitor" /> },
           { path: "calendar", element: <Placeholder name="Calendar" /> },
