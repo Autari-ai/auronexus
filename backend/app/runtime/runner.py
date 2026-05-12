@@ -14,6 +14,7 @@ from sqlalchemy.orm import sessionmaker
 from app.db.models.a2a_endpoint import A2AEndpoint
 from app.db.models.ability import Ability
 from app.db.models.agent import Agent
+from app.db.models.chat import ChatMessage
 from app.db.models.crew import Crew, CrewAgent
 from app.db.models.mcp_server import MCPServer
 from app.db.models.model import Model
@@ -225,6 +226,22 @@ async def kickoff_crew(
                 r.outputs = {"output": str(output)}
                 r.finished_at = datetime.utcnow()
                 s.commit()
+
+            # Persist chat reply if this run was triggered by a chat thread
+            thread_id = inputs.get("thread_id")
+            if thread_id:
+                with sessions() as s:
+                    s.add(
+                        ChatMessage(
+                            thread_id=thread_id,
+                            role="agent",
+                            agent_id=agent_rows[0].id if agent_rows else None,
+                            content=str(output),
+                            ts=datetime.utcnow(),
+                            run_id=run_id,
+                        )
+                    )
+                    s.commit()
 
             recorder.emit("run.completed", {})
             logger.info("runner.crew_done", extra={"run_id": run_id})
