@@ -20,35 +20,15 @@ from app.db.models.model import Model
 from app.db.models.run import Run
 from app.db.models.secret import Secret
 from app.db.models.task import Task
+from app.db.models.oversight_item import OversightItem
 from app.runtime.agent_builder import build_crewai_agent
 from app.runtime.event_bridge import EventRecorder, attach_crewai_listeners
+from app.runtime.hitl_stdin import redirect_human_input
+from app.runtime.oversight import _Pending, _lock as _oversight_lock, _pending, oversight_callback_for
 from app.secrets_box import SecretsBox
 from app.ws_bus import EventBus
 
 logger = logging.getLogger(__name__)
-
-
-def _placeholder_callback(
-    task_row: Any,
-    run_id: str,
-    recorder: EventRecorder,
-    sessions: sessionmaker,
-) -> Any:
-    """Placeholder for Task 32 oversight callback.
-
-    Task 32 will replace this with ``oversight_callback_for`` which handles
-    HITL pause-and-resume via the OversightItem table.  For now every task
-    output passes through unchanged.
-
-    DECISION: Inline placeholder keeps the runner importable and testable
-    before Task 32 lands.  The replacement in Task 32 needs only to swap this
-    function — the call site in ``_execute`` is unchanged.
-    """
-
-    def _cb(output: Any) -> str:
-        return str(output)
-
-    return _cb
 
 
 async def kickoff_crew(
@@ -156,7 +136,7 @@ async def kickoff_crew(
             # --- Build CrewAI tasks ---
             crew_tasks = []
             for t in task_rows:
-                cb = _placeholder_callback(t, run_id, recorder, sessions)
+                cb = oversight_callback_for(t, run_id, recorder, sessions)
                 kw: dict[str, Any] = {
                     "description": t.description,
                     "expected_output": t.expected_output,
@@ -164,8 +144,8 @@ async def kickoff_crew(
                     "callback": cb,
                 }
                 if t.oversight_mode == "HITL":
-                    # human_input=True causes CrewAI to pause and prompt stdin;
-                    # Task 33 redirects stdin so the oversight inbox can serve it.
+                    # human_input=True causes CrewAI to pause and call input();
+                    # redirect_human_input routes that call to the oversight queue.
                     kw["human_input"] = True
                 crew_tasks.append(CrewAITask(**kw))
 
@@ -185,7 +165,59 @@ async def kickoff_crew(
                 process=crew_row.process,
                 verbose=True,
             )
-            output = crew.kickoff(inputs=inputs)
+
+            # DECISION: Capture the first task's ID as the fallback task_id for
+            # OversightItems created by CrewAI's internal input() calls.
+            # OversightItem.task_id is non-nullable, and stdin-triggered prompts
+            # don't map to a specific task, so we use task_rows[0].id.
+            # TRADE-OFF: Imprecise correlation for multi-task crews; a v2 design
+            # would correlate the active task at the moment input() fires.
+            first_task_id: str = task_rows[0].id if task_rows else ""
+
+            def _hitl_prompt(prompt: str) -> str:
+                """Route a CrewAI ``input()`` call to the oversight queue.
+
+                Persists an OversightItem in ``pending`` state, emits the
+                ``oversight.pending`` event, then blocks the worker thread
+                until an operator approves or rejects via the REST API.
+
+                Args:
+                    prompt: The prompt string emitted by CrewAI.
+
+                Returns:
+                    The operator's response text, or an empty string if none
+                    was supplied.
+                """
+                with sessions() as s:
+                    item = OversightItem(
+                        run_id=run_id,
+                        task_id=first_task_id,
+                        mode="HITL",
+                        state="pending",
+                        draft_output=prompt,
+                    )
+                    s.add(item)
+                    s.commit()
+                    s.refresh(item)
+                    item_id = item.id
+                recorder.emit(
+                    "oversight.pending",
+                    {
+                        "oversight_item_id": item_id,
+                        "mode": "HITL",
+                        "prompt": prompt,
+                    },
+                )
+                pending = _Pending()
+                with _oversight_lock:
+                    _pending[item_id] = pending
+                pending.event.wait()
+                with _oversight_lock:
+                    _pending.pop(item_id, None)
+                return pending.revised_output or ""
+
+            with redirect_human_input(_hitl_prompt):
+                output = crew.kickoff(inputs=inputs)
 
             with sessions() as s:
                 r = s.get(Run, run_id)
