@@ -9,7 +9,10 @@ import Tools from "./pages/Tools";
 import Agents from "./pages/Agents";
 import Tasks from "./pages/Tasks";
 import Crews from "./pages/Crews";
-import Placeholder from "./pages/Placeholder";
+import Monitor from "./pages/Monitor";
+import Oversight from "./pages/Oversight";
+import Chat from "./pages/Chat";
+import Calendar from "./pages/Calendar";
 import RequireSession from "./components/RequireSession";
 
 export const router = createBrowserRouter([
@@ -30,10 +33,10 @@ export const router = createBrowserRouter([
           { path: "agents", element: <Agents /> },
           { path: "tasks", element: <Tasks /> },
           { path: "crews", element: <Crews /> },
-          { path: "chat", element: <Placeholder name="Chat" /> },
-          { path: "monitor", element: <Placeholder name="Monitor" /> },
-          { path: "calendar", element: <Placeholder name="Calendar" /> },
-          { path: "oversight", element: <Placeholder name="Oversight" /> },
+          { path: "chat", element: <Chat /> },
+          { path: "monitor", element: <Monitor /> },
+          { path: "calendar", element: <Calendar /> },
+          { path: "oversight", element: <Oversight /> },
         ],
       },
     ],
