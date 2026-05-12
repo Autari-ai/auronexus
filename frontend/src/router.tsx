@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "./App";
 import Login from "./pages/Login";
+import Models from "./pages/Models";
 import Placeholder from "./pages/Placeholder";
 import RequireSession from "./components/RequireSession";
 
@@ -14,7 +15,7 @@ export const router = createBrowserRouter([
         element: <App />,
         children: [
           { index: true, element: <Navigate to="/models" replace /> },
-          { path: "models", element: <Placeholder name="Models" /> },
+          { path: "models", element: <Models /> },
           { path: "abilities", element: <Placeholder name="Abilities" /> },
           { path: "mcps", element: <Placeholder name="MCP Servers" /> },
           { path: "a2a", element: <Placeholder name="A2A Endpoints" /> },
