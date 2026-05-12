@@ -4491,12 +4491,15 @@ def attach_crewai_listeners(recorder: EventRecorder) -> None:
     are pinned to the CrewAI version in pyproject.toml; bumping the dep should
     re-verify this binding.
     """
-    from crewai.utilities.events import (
+    # NOTE: crewai 1.14.4 moved events to crewai.events.* (was crewai.utilities.events in 0.95)
+    from crewai.events.event_bus import crewai_event_bus
+    from crewai.events.types.agent_events import (
         AgentExecutionStartedEvent, AgentExecutionCompletedEvent,
-        ToolUsageStartedEvent, ToolUsageFinishedEvent,
-        TaskStartedEvent, TaskCompletedEvent,
-        crewai_event_bus,
     )
+    from crewai.events.types.tool_usage_events import (
+        ToolUsageStartedEvent, ToolUsageFinishedEvent,
+    )
+    from crewai.events.types.task_events import TaskStartedEvent, TaskCompletedEvent
 
     @crewai_event_bus.on(AgentExecutionStartedEvent)
     def _on_agent_start(_src, event):  # noqa: ANN001
