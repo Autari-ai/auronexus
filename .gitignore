@@ -12,6 +12,9 @@ node_modules/
 dist/
 .vite/
 
+# Frontend build output
+backend/app/static/
+
 # Auronexus data
 backend/data/
 *.db
