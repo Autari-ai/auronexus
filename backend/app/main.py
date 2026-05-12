@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
@@ -9,6 +10,8 @@ from app.api.crud import build_crud_router
 from app.api.deps import AppState
 from app.api.routers.agents import build_agents_router
 from app.api.routers.auth import build_auth_router
+from app.api.routers.calendar import build_calendar_router
+from app.api.routers.chat import build_chat_router
 from app.api.routers.crews import build_crews_router
 from app.api.routers.mcp_probe import build_mcp_probe_router
 from app.api.routers.oversight import build_oversight_router
@@ -21,6 +24,7 @@ from app.db.models.ability import Ability
 from app.db.models.mcp_server import MCPServer
 from app.db.models.model import Model
 from app.db.models.tool import Tool
+from app.scheduler import AuronexusScheduler
 from app.schemas.a2a_endpoint import A2AEndpointIn, A2AEndpointOut
 from app.schemas.ability import AbilityIn, AbilityOut
 from app.schemas.mcp_server import MCPServerIn, MCPServerOut
@@ -32,7 +36,18 @@ from app.vault import Vault
 def create_app() -> FastAPI:
     settings = get_settings()
     state = AppState(vault=Vault(db_path=settings.db_path))
-    app = FastAPI(title="Auronexus", version="0.1.0")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        scheduler = AuronexusScheduler(state)
+        scheduler.start()
+        app.state.scheduler = scheduler
+        try:
+            yield
+        finally:
+            scheduler.stop()
+
+    app = FastAPI(title="Auronexus", version="0.1.0", lifespan=lifespan)
     app.state.app_state = state
 
     @app.get("/api/health")
@@ -75,12 +90,19 @@ def create_app() -> FastAPI:
         ))
 
     app.include_router(build_agents_router(sf))
-    app.include_router(build_tasks_router(sf))
+    app.include_router(build_tasks_router(
+        sf,
+        on_change=lambda: (
+            getattr(app.state, "scheduler", None) and app.state.scheduler.refresh()
+        ),
+    ))
     app.include_router(build_crews_router(sf))
     app.include_router(build_mcp_probe_router(sf))
     app.include_router(build_oversight_router(sf))
     app.include_router(build_ws_router(state.bus))
     app.include_router(build_runs_router(state))
+    app.include_router(build_chat_router(state))
+    app.include_router(build_calendar_router(sf))
 
     static_dir = Path(__file__).parent / "static"
     if static_dir.exists():

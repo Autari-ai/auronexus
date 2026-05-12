@@ -1,11 +1,19 @@
+from __future__ import annotations
+
+from typing import Callable, Optional
+
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
+
 from app.db.models.task import Task, TaskAbility, TaskTool
 from app.schemas.task import OversightIn, ScheduleIn, TaskIn, TaskOut
 
 
-def build_tasks_router(session_factory: sessionmaker) -> APIRouter:
+def build_tasks_router(
+    session_factory: sessionmaker,
+    on_change: Optional[Callable[[], None]] = None,
+) -> APIRouter:
     router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
     def _to_out(t: Task) -> TaskOut:
@@ -44,7 +52,10 @@ def build_tasks_router(session_factory: sessionmaker) -> APIRouter:
         with session_factory() as s:
             t = Task(name=payload.name, description=payload.description, agent_id=payload.agent_id)
             s.add(t); s.flush(); _apply(t, payload); s.commit(); s.refresh(t)
-            return _to_out(t)
+            result = _to_out(t)
+        if on_change is not None:
+            on_change()
+        return result
 
     @router.get("/{task_id}", response_model=TaskOut)
     def read_task(task_id: str):
@@ -57,15 +68,22 @@ def build_tasks_router(session_factory: sessionmaker) -> APIRouter:
     def update_task(task_id: str, payload: TaskIn):
         with session_factory() as s:
             t = s.get(Task, task_id)
-            if not t: raise HTTPException(status_code=404)
+            if not t:
+                raise HTTPException(status_code=404)
             _apply(t, payload); s.commit(); s.refresh(t)
-            return _to_out(t)
+            result = _to_out(t)
+        if on_change is not None:
+            on_change()
+        return result
 
     @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
     def delete_task(task_id: str):
         with session_factory() as s:
             t = s.get(Task, task_id)
-            if not t: raise HTTPException(status_code=404)
+            if not t:
+                raise HTTPException(status_code=404)
             s.delete(t); s.commit()
+        if on_change is not None:
+            on_change()
 
     return router
