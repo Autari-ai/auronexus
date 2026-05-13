@@ -46,7 +46,7 @@ export default function Monitor() {
         </div>
         <div className="col-span-2 border border-line bg-white rounded p-3 max-h-[70vh] overflow-auto font-mono text-xs">
           {events.length === 0
-            ? <div className="text-muted">{activeRun ? "Waiting for eventsâ€¦" : "Select a run."}</div>
+            ? <div className="text-muted">{activeRun ? "Waiting for events…" : "Select a run."}</div>
             : events.map((e, i) => (
                 <div key={i} className="py-1 border-b border-line">
                   <span className="text-blue-700">{e.kind}</span>{" "}

@@ -89,7 +89,7 @@ export default function Chat() {
         </div>
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="mt-3 flex gap-2">
           <input className="flex-1 border border-line rounded px-3 py-2 text-sm"
-                 placeholder={active ? "Messageâ€¦" : "Pick or create a thread"}
+                 placeholder={active ? "Message…" : "Pick or create a thread"}
                  disabled={!active} value={draft} onChange={(e) => setDraft(e.target.value)}/>
           <button type="submit" disabled={!active}
                   className="bg-ember text-cream text-sm px-3 py-2 rounded">Send</button>

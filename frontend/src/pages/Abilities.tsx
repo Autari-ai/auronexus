@@ -42,7 +42,7 @@ export default function Abilities() {
           { key: "name", header: "Name" },
           { key: "kind", header: "Kind" },
           { key: "default_model_id", header: "Default model",
-            render: (a) => models.data?.find(m => m.id === a.default_model_id)?.name ?? "â€”" },
+            render: (a) => models.data?.find(m => m.id === a.default_model_id)?.name ?? "—" },
         ]}
         onEdit={(a) => { const { id, ...rest } = a; setEditing({ id, data: rest }); }}
         onDelete={(a) => { if (confirm(`Delete ${a.name}?`)) del.mutate(a.id); }}

@@ -44,7 +44,7 @@ export default function A2AEndpoints() {
         columns={[
           { key: "name", header: "Name" },
           { key: "direction", header: "Direction" },
-          { key: "url", header: "URL", render: (e) => e.agent_card_url ?? e.public_url ?? "â€”" },
+          { key: "url", header: "URL", render: (e) => e.agent_card_url ?? e.public_url ?? "—" },
         ]}
         onEdit={(e) => { const { id, ...rest } = e; setEditing({ id, data: rest }); }}
         onDelete={(e) => { if (confirm(`Delete ${e.name}?`)) del.mutate(e.id); }}

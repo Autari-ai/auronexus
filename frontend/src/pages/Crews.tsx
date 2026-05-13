@@ -105,7 +105,7 @@ export default function Crews() {
               <select className="w-full border border-line rounded px-2 py-1 text-sm mt-1"
                       value=""
                       onChange={(e) => { if (e.target.value) setEditing({ ...editing, data: { ...editing.data, task_order: [...editing.data.task_order, e.target.value] }}); }}>
-                <option value="">+ Add taskâ€¦</option>
+                <option value="">+ Add task…</option>
                 {tasks.data?.filter(t => !editing.data.task_order.includes(t.id))
                   .map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>

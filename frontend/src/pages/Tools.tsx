@@ -45,7 +45,7 @@ export default function Tools() {
           { key: "mcp_tool_name", header: "MCP tool",
             render: (t) => t.kind === "mcp_tool_ref"
               ? `${mcps.data?.find(m => m.id === t.mcp_server_id)?.name ?? "?"} / ${t.mcp_tool_name}`
-              : "â€”" },
+              : "—" },
         ]}
         onEdit={(t) => { const { id, ...rest } = t; setEditing({ id, data: rest }); }}
         onDelete={(t) => { if (confirm(`Delete ${t.name}?`)) del.mutate(t.id); }}

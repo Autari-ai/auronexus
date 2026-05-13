@@ -13,7 +13,7 @@ export default function Login() {
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { if (status?.unlocked) navigate("/models"); }, [status, navigate]);
 
-  if (!status) return <div className="p-8">Loadingâ€¦</div>;
+  if (!status) return <div className="p-8">Loading…</div>;
 
   const isFirstRun = !status.initialized;
 
@@ -38,7 +38,7 @@ export default function Login() {
         <h1 className="text-xl font-medium">Auronexus</h1>
         <p className="text-sm text-muted">
           {isFirstRun
-            ? "Create your master password. There is no recovery â€” store it safely."
+            ? "Create your master password. There is no recovery — store it safely."
             : "Enter your master password to unlock the vault."}
         </p>
         <input type="password" autoFocus required placeholder="Master password"

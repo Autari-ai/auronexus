@@ -60,7 +60,7 @@ export default function MCPServers() {
             render: (s) => (
               <button onClick={() => probe(s.id)} disabled={probing === s.id}
                       className="text-sm text-blue-700 hover:underline">
-                {probing === s.id ? "Probingâ€¦" : "Probe"}
+                {probing === s.id ? "Probing…" : "Probe"}
               </button>
             )},
         ]}

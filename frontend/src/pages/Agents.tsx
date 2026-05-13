@@ -52,7 +52,7 @@ export default function Agents() {
           { key: "abilities", header: "Abilities",
             render: (a) => a.abilities.map(r => abilities.data?.find(x => x.id === r.ability_id)?.name).filter(Boolean).join(", ") },
           { key: "primary_model_id", header: "Primary model",
-            render: (a) => models.data?.find(m => m.id === a.primary_model_id)?.name ?? "â€”" },
+            render: (a) => models.data?.find(m => m.id === a.primary_model_id)?.name ?? "—" },
         ]}
         onEdit={(a) => { const { id, ...rest } = a; setEditing({ id, data: rest }); }}
         onDelete={(a) => { if (confirm(`Delete ${a.name}?`)) del.mutate(a.id); }}
