@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { AbilityPicker, AbilityRef } from "@/components/AbilityPicker";
@@ -42,7 +42,7 @@ export default function Agents() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">Agents</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add agent</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add agent</button>
       </div>
       <ResourceTable<Agent>
         rows={list.data ?? []}
@@ -52,7 +52,7 @@ export default function Agents() {
           { key: "abilities", header: "Abilities",
             render: (a) => a.abilities.map(r => abilities.data?.find(x => x.id === r.ability_id)?.name).filter(Boolean).join(", ") },
           { key: "primary_model_id", header: "Primary model",
-            render: (a) => models.data?.find(m => m.id === a.primary_model_id)?.name ?? "—" },
+            render: (a) => models.data?.find(m => m.id === a.primary_model_id)?.name ?? "â€”" },
         ]}
         onEdit={(a) => { const { id, ...rest } = a; setEditing({ id, data: rest }); }}
         onDelete={(a) => { if (confirm(`Delete ${a.name}?`)) del.mutate(a.id); }}
@@ -128,7 +128,7 @@ export default function Agents() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

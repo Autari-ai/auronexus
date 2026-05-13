@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
@@ -35,7 +35,7 @@ export default function Tools() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">Tools</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add tool</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add tool</button>
       </div>
       <ResourceTable<Tool>
         rows={list.data ?? []}
@@ -45,7 +45,7 @@ export default function Tools() {
           { key: "mcp_tool_name", header: "MCP tool",
             render: (t) => t.kind === "mcp_tool_ref"
               ? `${mcps.data?.find(m => m.id === t.mcp_server_id)?.name ?? "?"} / ${t.mcp_tool_name}`
-              : "—" },
+              : "â€”" },
         ]}
         onEdit={(t) => { const { id, ...rest } = t; setEditing({ id, data: rest }); }}
         onDelete={(t) => { if (confirm(`Delete ${t.name}?`)) del.mutate(t.id); }}
@@ -86,7 +86,7 @@ export default function Tools() {
                       onChange={(e) => { try { setEditing({ ...editing, data: { ...editing.data, config: JSON.parse(e.target.value || "{}") }}); } catch { /* allow partial typing */ } }}/>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

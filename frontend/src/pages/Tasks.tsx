@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { MultiSelect } from "@/components/MultiSelect";
@@ -52,7 +52,7 @@ export default function Tasks() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">Tasks</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add task</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add task</button>
       </div>
       <ResourceTable<Task>
         rows={list.data ?? []}
@@ -154,7 +154,7 @@ export default function Tasks() {
             </fieldset>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

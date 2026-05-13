@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
@@ -37,14 +37,14 @@ export default function A2AEndpoints() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">A2A Endpoints</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add endpoint</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add endpoint</button>
       </div>
       <ResourceTable<A2A>
         rows={list.data ?? []}
         columns={[
           { key: "name", header: "Name" },
           { key: "direction", header: "Direction" },
-          { key: "url", header: "URL", render: (e) => e.agent_card_url ?? e.public_url ?? "—" },
+          { key: "url", header: "URL", render: (e) => e.agent_card_url ?? e.public_url ?? "â€”" },
         ]}
         onEdit={(e) => { const { id, ...rest } = e; setEditing({ id, data: rest }); }}
         onDelete={(e) => { if (confirm(`Delete ${e.name}?`)) del.mutate(e.id); }}
@@ -86,7 +86,7 @@ export default function A2AEndpoints() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

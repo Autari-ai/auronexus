@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
@@ -39,7 +39,7 @@ export default function Models() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">Models</h2>
-        <button onClick={startCreate} className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add model</button>
+        <button onClick={startCreate} className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add model</button>
       </div>
       <ResourceTable<Model>
         rows={list.data ?? []}
@@ -98,7 +98,7 @@ function ModelForm({
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onCancel} className="text-muted text-sm">Cancel</button>
-          <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+          <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
         </div>
       </form>
     </div>

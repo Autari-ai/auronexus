@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
@@ -34,7 +34,7 @@ export default function Abilities() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">Abilities</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add ability</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add ability</button>
       </div>
       <ResourceTable<Ability>
         rows={list.data ?? []}
@@ -42,7 +42,7 @@ export default function Abilities() {
           { key: "name", header: "Name" },
           { key: "kind", header: "Kind" },
           { key: "default_model_id", header: "Default model",
-            render: (a) => models.data?.find(m => m.id === a.default_model_id)?.name ?? "—" },
+            render: (a) => models.data?.find(m => m.id === a.default_model_id)?.name ?? "â€”" },
         ]}
         onEdit={(a) => { const { id, ...rest } = a; setEditing({ id, data: rest }); }}
         onDelete={(a) => { if (confirm(`Delete ${a.name}?`)) del.mutate(a.id); }}
@@ -70,7 +70,7 @@ export default function Abilities() {
             </select>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

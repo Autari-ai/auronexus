@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 
 import { api } from "@/api/client";
 import { useList } from "@/api/useResource";
@@ -76,7 +76,7 @@ export default function Chat() {
           {messages.map(m => (
             <div key={m.id} className={m.role === "user" ? "text-right" : ""}>
               <span className={`inline-block px-3 py-2 rounded-lg max-w-[80%]
-                ${m.role === "user" ? "bg-ink text-white" : "bg-canvas"}`}>{m.content}</span>
+                ${m.role === "user" ? "bg-ember text-cream" : "bg-canvas"}`}>{m.content}</span>
             </div>
           ))}
           {activeRun && events.length > 0 && (
@@ -89,10 +89,10 @@ export default function Chat() {
         </div>
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="mt-3 flex gap-2">
           <input className="flex-1 border border-line rounded px-3 py-2 text-sm"
-                 placeholder={active ? "Message…" : "Pick or create a thread"}
+                 placeholder={active ? "Messageâ€¦" : "Pick or create a thread"}
                  disabled={!active} value={draft} onChange={(e) => setDraft(e.target.value)}/>
           <button type="submit" disabled={!active}
-                  className="bg-ink text-white text-sm px-3 py-2 rounded">Send</button>
+                  className="bg-ember text-cream text-sm px-3 py-2 rounded">Send</button>
         </form>
       </main>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { api } from "@/api/client";
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
@@ -47,7 +47,7 @@ export default function MCPServers() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">MCP Servers</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add server</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add server</button>
       </div>
       <ResourceTable<MCPServer>
         rows={list.data ?? []}
@@ -60,7 +60,7 @@ export default function MCPServers() {
             render: (s) => (
               <button onClick={() => probe(s.id)} disabled={probing === s.id}
                       className="text-sm text-blue-700 hover:underline">
-                {probing === s.id ? "Probing…" : "Probe"}
+                {probing === s.id ? "Probingâ€¦" : "Probe"}
               </button>
             )},
         ]}
@@ -102,7 +102,7 @@ export default function MCPServers() {
             </label>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

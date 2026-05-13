@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useSession } from "@/store/session";
@@ -13,7 +13,7 @@ export default function Login() {
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { if (status?.unlocked) navigate("/models"); }, [status, navigate]);
 
-  if (!status) return <div className="p-8">Loading…</div>;
+  if (!status) return <div className="p-8">Loadingâ€¦</div>;
 
   const isFirstRun = !status.initialized;
 
@@ -38,7 +38,7 @@ export default function Login() {
         <h1 className="text-xl font-medium">Auronexus</h1>
         <p className="text-sm text-muted">
           {isFirstRun
-            ? "Create your master password. There is no recovery — store it safely."
+            ? "Create your master password. There is no recovery â€” store it safely."
             : "Enter your master password to unlock the vault."}
         </p>
         <input type="password" autoFocus required placeholder="Master password"
@@ -50,7 +50,7 @@ export default function Login() {
                  value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         )}
         {error && <div className="text-sm text-hitl-fg">{error}</div>}
-        <button type="submit" className="w-full bg-ink text-white py-2 rounded text-sm">
+        <button type="submit" className="w-full bg-ember text-cream py-2 rounded text-sm">
           {isFirstRun ? "Create vault" : "Unlock"}
         </button>
       </form>

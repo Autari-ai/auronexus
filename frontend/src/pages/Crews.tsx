@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { MultiSelect } from "@/components/MultiSelect";
@@ -46,7 +46,7 @@ export default function Crews() {
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-medium">Crews</h2>
         <button onClick={() => setEditing({ id: null, data: { ...EMPTY } })}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">+ Add crew</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">+ Add crew</button>
       </div>
       <ResourceTable<Crew>
         rows={list.data ?? []}
@@ -94,10 +94,10 @@ export default function Crews() {
                   return (
                     <div key={tid} className="flex items-center gap-2 text-sm">
                       <span className="flex-1">{t?.name ?? tid}</span>
-                      <button type="button" onClick={() => moveTask(i, -1)} className="text-muted">↑</button>
-                      <button type="button" onClick={() => moveTask(i, +1)} className="text-muted">↓</button>
+                      <button type="button" onClick={() => moveTask(i, -1)} className="text-muted">â†‘</button>
+                      <button type="button" onClick={() => moveTask(i, +1)} className="text-muted">â†“</button>
                       <button type="button" onClick={() => setEditing({ ...editing, data: { ...editing.data, task_order: editing.data.task_order.filter(x => x !== tid) }})}
-                              className="text-hitl-fg">×</button>
+                              className="text-hitl-fg">Ã—</button>
                     </div>
                   );
                 })}
@@ -105,14 +105,14 @@ export default function Crews() {
               <select className="w-full border border-line rounded px-2 py-1 text-sm mt-1"
                       value=""
                       onChange={(e) => { if (e.target.value) setEditing({ ...editing, data: { ...editing.data, task_order: [...editing.data.task_order, e.target.value] }}); }}>
-                <option value="">+ Add task…</option>
+                <option value="">+ Add taskâ€¦</option>
                 {tasks.data?.filter(t => !editing.data.task_order.includes(t.id))
                   .map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>
-              <button type="submit" className="bg-ink text-white text-sm px-3 py-1 rounded">Save</button>
+              <button type="submit" className="bg-ember text-cream text-sm px-3 py-1 rounded">Save</button>
             </div>
           </form>
         </div>

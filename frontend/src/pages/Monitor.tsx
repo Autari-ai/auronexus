@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 import { api } from "@/api/client";
 import { useList } from "@/api/useResource";
@@ -31,7 +31,7 @@ export default function Monitor() {
           {crews.data?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <button onClick={kickoff} disabled={!selectedCrew}
-                className="bg-ink text-white text-sm px-3 py-1 rounded">Kick off</button>
+                className="bg-ember text-cream text-sm px-3 py-1 rounded">Kick off</button>
       </div>
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-1 border border-line bg-white rounded p-3 max-h-[70vh] overflow-auto">
@@ -40,13 +40,13 @@ export default function Monitor() {
             <button key={r.id} onClick={() => setActiveRun(r.id)}
                     className={`block w-full text-left text-xs py-1 px-2 rounded hover:bg-canvas ${activeRun === r.id ? "bg-canvas" : ""}`}>
               <div className="font-mono truncate">{r.id.slice(0, 8)}</div>
-              <div className="text-muted">{r.status} · {new Date(r.started_at).toLocaleTimeString()}</div>
+              <div className="text-muted">{r.status} Â· {new Date(r.started_at).toLocaleTimeString()}</div>
             </button>
           ))}
         </div>
         <div className="col-span-2 border border-line bg-white rounded p-3 max-h-[70vh] overflow-auto font-mono text-xs">
           {events.length === 0
-            ? <div className="text-muted">{activeRun ? "Waiting for events…" : "Select a run."}</div>
+            ? <div className="text-muted">{activeRun ? "Waiting for eventsâ€¦" : "Select a run."}</div>
             : events.map((e, i) => (
                 <div key={i} className="py-1 border-b border-line">
                   <span className="text-blue-700">{e.kind}</span>{" "}
