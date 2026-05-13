@@ -7,7 +7,8 @@ from typing import Optional
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
 
-from app.db.base import make_engine
+from app.db.base import Base, make_engine
+from app.db import models  # noqa: F401 — ensures all entities register on Base.metadata
 from app.db.session import make_session_factory
 from app.secrets_box import SecretsBox
 from app.vault import Vault, VaultError
@@ -30,6 +31,10 @@ class AppState:
             else:
                 self.vault.unlock(master_password=password)
             self.engine = make_engine(self.vault)
+            # Apply schema. Idempotent — only creates missing tables. For v1 this
+            # replaces the manual `alembic upgrade head` step that was assumed in
+            # the plan. Future schema changes still go through Alembic.
+            Base.metadata.create_all(self.engine)
             self.sessions = make_session_factory(self.engine)
             self.secrets = SecretsBox(self.vault.key())
 

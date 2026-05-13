@@ -5,6 +5,28 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
+from starlette.types import Scope
+
+
+class SPAStaticFiles(StaticFiles):
+    """StaticFiles that falls back to index.html for unknown paths.
+
+    Lets the React Router handle client-side routes when the user lands on
+    them directly (refresh, deep link, etc.) instead of FastAPI returning 404.
+
+    Starlette's StaticFiles RAISES HTTPException(404) rather than returning a
+    response, so we catch that and serve index.html as the fallback.
+    """
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code == 404:
+                return await super().get_response("index.html", scope)
+            raise
 
 from app.api.crud import build_crud_router
 from app.api.deps import AppState
@@ -106,7 +128,7 @@ def create_app() -> FastAPI:
 
     static_dir = Path(__file__).parent / "static"
     if static_dir.exists():
-        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+        app.mount("/", SPAStaticFiles(directory=static_dir, html=True), name="static")
 
     return app
 
