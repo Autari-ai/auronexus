@@ -2,6 +2,7 @@
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type A2A = {
   id: string; name: string; direction: "client" | "server";
@@ -21,6 +22,7 @@ export default function A2AEndpoints() {
   const update = useUpdate<A2A, A2AIn>("/api/a2a_endpoints", "a2a_endpoints");
   const del = useDelete("/api/a2a_endpoints", "a2a_endpoints");
   const [editing, setEditing] = useState<{ id: string | null; data: A2AIn } | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   async function save() {
     if (!editing) return;

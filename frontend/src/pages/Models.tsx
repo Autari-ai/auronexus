@@ -1,7 +1,8 @@
-﻿import { useState } from "react";
+﻿import React, { useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type Model = {
   id: string; name: string; provider: string; model_id: string;
@@ -22,6 +23,7 @@ export default function Models() {
   const update = useUpdate<Model, ModelIn>("/api/models", "models");
   const del = useDelete("/api/models", "models");
   const [editing, setEditing] = useState<{ id: string | null; data: ModelIn } | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   function startCreate() { setEditing({ id: null, data: { ...EMPTY } }); }
   function startEdit(m: Model) {
@@ -68,6 +70,7 @@ export default function Models() {
 function ModelForm({
   data, onCancel, onChange, onSave,
 }: { data: ModelIn; onCancel: () => void; onChange: (d: ModelIn) => void; onSave: () => void }) {
+  const baseId = React.useId();
   return (
     <div className="fixed inset-0 bg-black/30 flex items-center justify-center">
       <form
@@ -88,13 +91,16 @@ function ModelForm({
         <input className="w-full border border-line rounded px-3 py-2 text-sm" placeholder="Base URL (optional)"
                value={data.base_url ?? ""} onChange={(e) => onChange({ ...data, base_url: e.target.value || null })} />
         <div className="grid grid-cols-3 gap-2 text-sm">
-          {(["text","vision","audio_in","audio_out","tools"] as const).map((k) => (
-            <label key={k} className="flex items-center gap-2">
-              <input type="checkbox" checked={data.supports[k]}
-                     onChange={(e) => onChange({ ...data, supports: { ...data.supports, [k]: e.target.checked } })} />
-              {k}
-            </label>
-          ))}
+          {(["text","vision","audio_in","audio_out","tools"] as const).map((k) => {
+            const id = `${baseId}-${k}`;
+            return (
+              <div key={k} className="flex items-center gap-2">
+                <input id={id} type="checkbox" checked={data.supports[k]}
+                       onChange={(e) => onChange({ ...data, supports: { ...data.supports, [k]: e.target.checked } })} />
+                <label htmlFor={id}>{k}</label>
+              </div>
+            );
+          })}
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onCancel} className="text-muted text-sm">Cancel</button>

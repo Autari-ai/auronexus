@@ -3,6 +3,7 @@
 import { api } from "@/api/client";
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type MCPServer = {
   id: string; name: string; transport: "stdio" | "sse" | "streamable_http";
@@ -24,6 +25,7 @@ export default function MCPServers() {
   const del = useDelete("/api/mcp_servers", "mcp_servers");
   const [editing, setEditing] = useState<{ id: string | null; data: MCPServerIn } | null>(null);
   const [probing, setProbing] = useState<string | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   async function probe(id: string) {
     setProbing(id);

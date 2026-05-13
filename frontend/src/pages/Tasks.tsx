@@ -3,6 +3,7 @@
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { MultiSelect } from "@/components/MultiSelect";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type Schedule = { kind: "manual"|"cron"|"interval"|"on_event"; cron_expr: string|null; interval_sec: number|null; event_name: string|null };
 type Oversight = { mode: "HITL"|"HOTL"|"HOOTL"; checkpoint_label: string; rationale: string; auto_approve_after_sec: number|null };
@@ -34,6 +35,7 @@ export default function Tasks() {
   const update = useUpdate<Task, TaskIn>("/api/tasks", "tasks");
   const del = useDelete("/api/tasks", "tasks");
   const [editing, setEditing] = useState<{ id: string | null; data: TaskIn } | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   async function save() {
     if (!editing) return;

@@ -3,6 +3,7 @@
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { MultiSelect } from "@/components/MultiSelect";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type Crew = {
   id: string; name: string; process: "sequential" | "hierarchical";
@@ -24,6 +25,7 @@ export default function Crews() {
   const update = useUpdate<Crew, CrewIn>("/api/crews", "crews");
   const del = useDelete("/api/crews", "crews");
   const [editing, setEditing] = useState<{ id: string | null; data: CrewIn } | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   async function save() {
     if (!editing) return;

@@ -29,7 +29,7 @@ export function ResourceTable<T extends { id: string }>({
               </td>
             ))}
             <td className="px-3 py-2 text-right">
-              <button onClick={() => onEdit(row)} className="text-muted hover:text-ink mr-3">Edit</button>
+              <button onClick={() => onEdit(row)} className="text-ink hover:text-ember hover:underline mr-3">Edit</button>
               <button onClick={() => onDelete(row)} className="text-hitl-fg hover:underline">Delete</button>
             </td>
           </tr>

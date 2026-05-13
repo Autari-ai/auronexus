@@ -28,8 +28,8 @@ export function AbilityPicker({
           : models;
         return (
           <div key={a.id} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={!!ref} onChange={() => toggle(a.id)} />
-            <span className="w-24">{a.name}</span>
+            <input id={`ap-${a.id}`} type="checkbox" checked={!!ref} onChange={() => toggle(a.id)} />
+            <label htmlFor={`ap-${a.id}`} className="w-24 cursor-pointer">{a.name}</label>
             <span className="text-muted text-xs w-20">{a.kind}</span>
             {ref && (
               <select className="flex-1 border border-line rounded px-2 py-1 text-xs"

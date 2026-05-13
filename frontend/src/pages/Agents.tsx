@@ -1,9 +1,10 @@
-﻿import { useState } from "react";
+﻿import { useId, useState } from "react";
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { AbilityPicker, AbilityRef } from "@/components/AbilityPicker";
 import { MultiSelect } from "@/components/MultiSelect";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type Agent = {
   id: string; name: string; role: string; goal: string; backstory: string;
@@ -29,6 +30,8 @@ export default function Agents() {
   const update = useUpdate<Agent, AgentIn>("/api/agents", "agents");
   const del = useDelete("/api/agents", "agents");
   const [editing, setEditing] = useState<{ id: string | null; data: AgentIn } | null>(null);
+  const cbBaseId = useId();
+  useEscape(() => setEditing(null), editing !== null);
 
   async function save() {
     if (!editing) return;
@@ -115,16 +118,16 @@ export default function Agents() {
               </div>
             </div>
             <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={editing.data.allow_delegation}
+              <div className="flex items-center gap-2">
+                <input id={`${cbBaseId}-allow_delegation`} type="checkbox" checked={editing.data.allow_delegation}
                        onChange={(e) => setEditing({ ...editing, data: { ...editing.data, allow_delegation: e.target.checked }})}/>
-                allow_delegation
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={editing.data.memory_enabled}
+                <label htmlFor={`${cbBaseId}-allow_delegation`}>allow_delegation</label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input id={`${cbBaseId}-memory_enabled`} type="checkbox" checked={editing.data.memory_enabled}
                        onChange={(e) => setEditing({ ...editing, data: { ...editing.data, memory_enabled: e.target.checked }})}/>
-                memory_enabled
-              </label>
+                <label htmlFor={`${cbBaseId}-memory_enabled`}>memory_enabled</label>
+              </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="text-muted text-sm">Cancel</button>

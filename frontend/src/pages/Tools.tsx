@@ -2,6 +2,7 @@
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type Tool = {
   id: string; name: string; kind: "builtin_crewai" | "python_callable" | "mcp_tool_ref";
@@ -20,6 +21,7 @@ export default function Tools() {
   const update = useUpdate<Tool, ToolIn>("/api/tools", "tools");
   const del = useDelete("/api/tools", "tools");
   const [editing, setEditing] = useState<{ id: string | null; data: ToolIn } | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   async function save() {
     if (!editing) return;

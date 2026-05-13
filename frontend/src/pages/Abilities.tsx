@@ -2,6 +2,7 @@
 
 import { useCreate, useDelete, useList, useUpdate } from "@/api/useResource";
 import { ResourceTable } from "@/components/ResourceTable";
+import { useEscape } from "@/hooks/useEscape";
 
 type Ability = {
   id: string; name: string; kind: string; description: string;
@@ -21,6 +22,7 @@ export default function Abilities() {
   const update = useUpdate<Ability, AbilityIn>("/api/abilities", "abilities");
   const del = useDelete("/api/abilities", "abilities");
   const [editing, setEditing] = useState<{ id: string | null; data: AbilityIn } | null>(null);
+  useEscape(() => setEditing(null), editing !== null);
 
   async function save() {
     if (!editing) return;
