@@ -117,6 +117,15 @@ async def kickoff_crew(
                     sec.id: sec for sec in s.execute(select(Secret)).scalars()
                 }
 
+                # Force-load relationships so they survive session close.
+                # Without this, build_crewai_agent triggers DetachedInstanceError
+                # the moment it touches agent.abilities/tools/mcps/a2as.
+                for ag in agent_rows:
+                    list(ag.abilities)
+                    list(ag.tools)
+                    list(ag.mcps)
+                    list(ag.a2as)
+
             # --- Build CrewAI agents ---
             crew_agents = []
             agent_by_id: dict[str, object] = {}

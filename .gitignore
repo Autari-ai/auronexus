@@ -30,3 +30,8 @@ backend/data/
 # OS
 .DS_Store
 Thumbs.db
+
+# Server output logs
+backend/install.log
+backend/uvicorn.log
+

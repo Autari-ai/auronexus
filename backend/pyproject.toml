@@ -15,11 +15,18 @@ dependencies = [
     "cryptography==43.0.3",
     "apscheduler==3.10.4",
     "croniter==3.0.3",
-    "crewai==1.14.4",       # bumped from 0.95.0; 1.x uses chromadb>=1.0 which has Windows wheels (0.x pulled chroma-hnswlib with no cp312-win_amd64 wheel)
-    "crewai-tools==1.14.4", # must match crewai major version; 1.x drops chroma-hnswlib build requirement
+    "crewai==1.14.4",        # bumped from 0.95.0; 1.x uses chromadb>=1.0 which has Windows wheels (0.x pulled chroma-hnswlib with no cp312-win_amd64 wheel)
+    "crewai-tools==1.14.4",  # must match crewai major version
+    # Pin litellm at 1.52.0 — used by our multimodal ability tools (vision/
+    # audio/tts via litellm.completion / .transcription / .speech). For the
+    # PRIMARY LLM dispatch we pass `provider=` to crewai.LLM so it uses the
+    # native OpenAI SDK and bypasses litellm entirely.
+    # Security: 1.52.0 (Oct 2024) predates the March 2026 supply-chain
+    # compromise that affected ONLY litellm 1.82.7 and 1.82.8. Do NOT bump
+    # past 1.82.6 without explicitly skipping those two versions.
+    "litellm==1.52.0",
     "websockets==13.1",
     "python-multipart==0.0.12",
-    "litellm==1.52.0",
     "beautifulsoup4==4.13.5", # bumped from 4.12.3; crewai-tools==1.14.4 requires >=4.13.4
 ]
 

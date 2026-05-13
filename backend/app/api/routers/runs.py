@@ -57,4 +57,25 @@ def build_runs_router(state: AppState) -> APIRouter:
                 ).scalars()
             ]
 
+    @router.get("/runs/{run_id}")
+    def get_run(run_id: str) -> dict:
+        if not state.sessions:
+            raise HTTPException(status_code=423, detail="Vault locked")
+        with state.sessions() as s:
+            r = s.get(Run, run_id)
+            if not r:
+                raise HTTPException(status_code=404)
+            return {
+                "id": r.id,
+                "crew_id": r.crew_id,
+                "task_id": r.task_id,
+                "status": r.status,
+                "started_at": r.started_at.isoformat(),
+                "finished_at": r.finished_at.isoformat() if r.finished_at else None,
+                "trigger": r.trigger,
+                "inputs": r.inputs,
+                "outputs": r.outputs,
+                "error": r.error,
+            }
+
     return router

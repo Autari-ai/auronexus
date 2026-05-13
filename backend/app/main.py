@@ -39,6 +39,7 @@ from app.api.routers.mcp_probe import build_mcp_probe_router
 from app.api.routers.oversight import build_oversight_router
 from app.api.routers.tasks import build_tasks_router
 from app.api.routers.runs import build_runs_router
+from app.api.routers.secrets import build_secrets_router
 from app.api.routers.ws import build_ws_router
 from app.config import get_settings
 from app.db.models.a2a_endpoint import A2AEndpoint
@@ -125,6 +126,7 @@ def create_app() -> FastAPI:
     app.include_router(build_runs_router(state))
     app.include_router(build_chat_router(state))
     app.include_router(build_calendar_router(sf))
+    app.include_router(build_secrets_router(state))
 
     static_dir = Path(__file__).parent / "static"
     if static_dir.exists():
